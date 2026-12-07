@@ -467,3 +467,35 @@ Note: "timestamp format" is `YYYY-MM-DDTHH:MM:SS.MMM`, e.g. `2025-10-04T17:09:51
 
 [fb]: https://borretti.me/
 [apache2]: https://www.apache.org/licenses/LICENSE-2.0
+
+
+## Audit Log
+
+Every mutating action is automatically audited.
+
+### What gets logged
+- Who did it (user ID + IP)
+- What they did (endpoint + HTTP method)
+- When (timestamp)
+- Before → after (changed fields)
+- Correlation ID (trace linking)
+
+### Query audit trail
+```sql
+SELECT * FROM audit_log 
+WHERE target_type = 'item' AND target_id = 42 
+ORDER BY created_at DESC;
+```
+
+### Disable for specific endpoints
+```yaml
+repo:
+  audit:
+    exclude-paths:
+      - /api/auth/login
+      - /api/auth/refresh
+```
+
+### Retention
+Default: 180 days. Override: `repo.audit.retention-days`.
+Older entries moved to cold storage or deleted.
